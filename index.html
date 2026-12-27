@@ -1,0 +1,580 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MicroProfit Pro - Binance</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080d18;
+  --panel: #111a2b;
+  --line: #26344a;
+  --muted: #91a1b8;
+  --green: #35d39a;
+  --red: #ff6b78;
+  --blue: #77aaff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #edf3ff;
+  font-family: Arial, sans-serif;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 18px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: 25px;
+  margin: 0;
+}
+
+small, .muted {
+  color: var(--muted);
+}
+
+.tag {
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  border-radius: 20px;
+  color: var(--green);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.card, .panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 14px;
+}
+
+.metric {
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 7px;
+}
+
+.green {
+  color: var(--green);
+}
+
+.red {
+  color: var(--red);
+}
+
+button {
+  background: #2468d7;
+  border: 0;
+  color: white;
+  padding: 11px 15px;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+input {
+  background: #0a1220;
+  color: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  width: 90px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.tab {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.tab p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.notice {
+  background: #211c12;
+  border: 1px solid #66502a;
+  color: #e9d7a8;
+  padding: 13px;
+  border-radius: 10px;
+  line-height: 1.5;
+  margin: 15px 0;
+}
+
+.wrap {
+  overflow-x: auto;
+  margin-top: 15px;
+}
+
+table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: right;
+  padding: 12px 9px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+th:first-child, td:first-child {
+  text-align: left;
+}
+
+th {
+  color: var(--muted);
+}
+
+.pill {
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.detail {
+  margin-top: 15px;
+  line-height: 1.8;
+}
+
+.status {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+@media(max-width: 700px) {
+  main {
+    padding: 12px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .metric {
+    font-size: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<div class="top">
+  <div>
+    <h1>MicroProfit <span style="color:#77aaff">Pro</span></h1>
+    <small>Binance Spot | $100 Capital | Manual Trading</small>
+  </div>
+
+  <span class="tag">● LIVE PUBLIC DATA</span>
+</div>
+
+<div class="notice">
+  <b>Risk warning:</b>
+  No guaranteed profits. The scanner simulates order-book execution,
+  trading fees and estimated slippage. Actual execution may differ.
+  It never places orders.
+</div>
+
+<div class="controls">
+
+  <label>
+    Capital ($)
+    <input id="capital" type="number"
+      value="100" min="10" max="10000">
+  </label>
+
+  <label>
+    Taker fee (%)
+    <input id="fee" type="number"
+      value="0.10" min="0" max="2" step="0.01">
+  </label>
+
+  <button id="scan">SCAN BINANCE NOW</button>
+
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <small>Pairs checked</small>
+    <div class="metric" id="scanned">—</div>
+  </div>
+
+  <div class="card">
+    <small>Net positive signals</small>
+    <div class="metric green" id="immediate">—</div>
+  </div>
+
+  <div class="card">
+    <small>Price anomaly flags</small>
+    <div class="metric" id="errors">—</div>
+  </div>
+
+  <div class="card">
+    <small>Buy pressure signals</small>
+    <div class="metric" id="pressure">—</div>
+  </div>
+
+</div>
+
+<div class="tabs">
+
+  <div class="tab">
+    <b>1. Micro-spread</b>
+    <p>Simulates buying asks and selling bids, including fees and depth-based slippage.</p>
+  </div>
+
+  <div class="tab">
+    <b>2. Price errors</b>
+    <p>Detects last-trade versus midpoint price gaps.</p>
+  </div>
+
+  <div class="tab">
+    <b>3. Recovery</b>
+    <p>Checks one-minute RSI and possible recovery signals.</p>
+  </div>
+
+  <div class="tab">
+    <b>4. Pair discrepancy</b>
+    <p>Flags unusual price differences for manual investigation.</p>
+  </div>
+
+  <div class="tab">
+    <b>5. Order-book pressure</b>
+    <p>Compares visible bid and ask liquidity.</p>
+  </div>
+
+</div>
+
+<div class="panel">
+
+  <div class="top">
+    <div>
+      <b>Live opportunity table</b>
+      <div class="muted" id="updated">Not scanned yet</div>
+    </div>
+
+    <span class="pill">
+      USDT pairs | 24h volume ≥ $1M
+    </span>
+  </div>
+
+  <div class="wrap">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Pair</th>
+          <th>Last</th>
+          <th>Spread</th>
+          <th>Est. Net</th>
+          <th>24h Volume</th>
+          <th>Imbalance</th>
+          <th>Signals</th>
+          <th>Analyze</th>
+        </tr>
+      </thead>
+
+      <tbody id="rows">
+        <tr>
+          <td colspan="8" class="muted">
+            Press Scan Binance now.
+          </td>
+        </tr>
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <div class="detail" id="detail"></div>
+
+</div>
+
+<p class="muted" style="margin-top:18px;line-height:1.6">
+  Conservative filters: Binance USDT Spot pairs, minimum
+  $1 million daily volume, order-book simulation, fee calculation
+  and manual execution only. Indicators cannot predict guaranteed profits.
+</p>
+
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const money = number =>
+  Number(number).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4
+  });
+
+let latest = [];
+
+async function scan() {
+
+  const capital = Math.max(
+    10,
+    Math.min(10000, Number($("capital").value) || 100)
+  );
+
+  const fee = Math.max(
+    0,
+    Math.min(2, Number($("fee").value) || 0)
+  );
+
+  $("scan").disabled = true;
+  $("scan").textContent = "SCANNING...";
+
+  $("rows").innerHTML = `
+    <tr>
+      <td colspan="8">Loading Binance live market data...</td>
+    </tr>
+  `;
+
+  $("detail").textContent = "";
+
+  try {
+
+    const response = await fetch(
+      `/api/scan?capital=${capital}&fee=${fee}`,
+      { cache: "no-store" }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Scan failed");
+    }
+
+    latest = data.rows || [];
+
+    $("scanned").textContent = data.counts.scanned;
+    $("immediate").textContent = data.counts.immediate;
+    $("errors").textContent = data.counts.errors;
+    $("pressure").textContent = data.counts.imbalance;
+
+    $("updated").textContent =
+      "Updated: " + new Date(data.updatedAt).toLocaleString();
+
+    render();
+
+  } catch(error) {
+
+    $("rows").innerHTML = `
+      <tr>
+        <td colspan="8" class="red">
+          ${escapeHtml(error.message)}
+        </td>
+      </tr>
+    `;
+
+  } finally {
+
+    $("scan").disabled = false;
+    $("scan").textContent = "SCAN BINANCE NOW";
+
+  }
+
+}
+
+function render() {
+
+  $("rows").innerHTML = latest.map((item, index) => {
+
+    const net = Number(item.net);
+
+    const flags = [
+      item.immediateProfitable ? "NET +" : "",
+      item.errorFlag ? "PRICE GAP" : "",
+      item.bookSignal ? "BID PRESSURE" : ""
+    ].filter(Boolean).join(" | ") || "No signal";
+
+    return `
+      <tr>
+
+        <td><b>${escapeHtml(item.symbol)}</b></td>
+
+        <td>${money(item.price)}</td>
+
+        <td>${Number(item.spreadPct).toFixed(3)}%</td>
+
+        <td class="${net > 0 ? "green" : "red"}">
+          ${net >= 0 ? "+" : ""}$${money(net)}
+        </td>
+
+        <td>
+          $${(item.quoteVolume / 1000000).toFixed(1)}M
+        </td>
+
+        <td>
+          ${(item.imbalance * 100).toFixed(1)}%
+        </td>
+
+        <td>${flags}</td>
+
+        <td>
+          <button onclick="details(${index})">
+            Analyze
+          </button>
+        </td>
+
+      </tr>
+    `;
+
+  }).join("") || `
+    <tr>
+      <td colspan="8">No qualifying pairs found.</td>
+    </tr>
+  `;
+
+}
+
+async function details(index) {
+
+  const item = latest[index];
+
+  if (!item) return;
+
+  $("detail").textContent =
+    "Analyzing " + item.symbol + "...";
+
+  try {
+
+    const response = await fetch(
+      `/api/detail?symbol=${encodeURIComponent(item.symbol)}`,
+      { cache: "no-store" }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Analysis failed");
+    }
+
+    $("detail").innerHTML = `
+
+      <b>${escapeHtml(data.symbol)} Analysis</b>
+
+      <br>
+
+      RSI (14):
+      <b>${Number(data.rsi).toFixed(2)}</b>
+
+      <br>
+
+      60-minute momentum:
+      <b>${Number(data.momentumPct).toFixed(2)}%</b>
+
+      <br>
+
+      Order-book imbalance:
+      <b>${(data.imbalance * 100).toFixed(2)}%</b>
+
+      <br>
+
+      Recovery signal:
+      <b class="${data.recoverySignal ? "green" : "muted"}">
+        ${data.recoverySignal ? "WATCH" : "NO SIGNAL"}
+      </b>
+
+      <br>
+
+      Buy pressure:
+      <b class="${data.pressureSignal ? "green" : "muted"}">
+        ${data.pressureSignal ? "YES" : "NO"}
+      </b>
+
+      <br>
+
+      <small>${escapeHtml(data.note)}</small>
+
+    `;
+
+  } catch(error) {
+
+    $("detail").textContent =
+      "Analysis error: " + error.message;
+
+  }
+
+}
+
+function escapeHtml(value) {
+
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+
+}
+
+$("scan").addEventListener("click", scan);
+
+$("capital").addEventListener("change", scan);
+$("fee").addEventListener("change", scan);
+
+</script>
+
+</body>
+</html>
